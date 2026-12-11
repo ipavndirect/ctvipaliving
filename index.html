@@ -46,6 +46,32 @@ button:hover{background:#0A3FA8}
 #result.no h3{color:var(--warn)}
 #result p{margin:0;font-size:17px;line-height:1.5}
 #result a{color:var(--warn);font-weight:700}
+
+.tabs{display:flex;gap:6px;margin:0 0 20px;border-bottom:2px solid #EFE4C6}
+.tab{flex:1;padding:11px 8px;font-size:16px;font-weight:600;background:none;color:var(--slate);border-radius:10px 10px 0 0;margin-bottom:-2px;border-bottom:3px solid transparent}
+.tab:hover{background:#FBF4E0;color:var(--dark)}
+.tab[aria-selected="true"]{color:var(--dark);border-bottom-color:var(--gold);background:#FBF4E0}
+.opt{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:15px;font-weight:400;color:var(--slate);cursor:pointer}
+.opt input{flex:none;width:18px;height:18px;padding:0;accent-color:var(--dark)}
+#result2{margin-top:22px;display:none;border-radius:12px;padding:18px;background:#F7F1E1;border-left:6px solid var(--beige)}
+#result2.show{display:block}
+#result2 h3{margin:0 0 12px;font-size:21px;color:var(--dark)}
+#result2 p{margin:0;font-size:17px;line-height:1.5}
+.kv{display:grid;grid-template-columns:minmax(150px,38%) 1fr;gap:0;margin:0;font-size:16px;background:#fff;border-radius:10px;overflow:hidden}
+.kv dt,.kv dd{margin:0;padding:9px 12px;border-bottom:1px solid #F0E6CC}
+.kv dt{font-weight:600;color:var(--slate)}
+.kv dd{font-weight:600;word-break:break-word}
+.kv dt:nth-last-of-type(1),.kv dd:nth-last-of-type(1){border-bottom:0}
+.bar{height:8px;border-radius:4px;background:#EFE4C6;margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok)}
+.bar.low i{background:var(--warn)}
+.bar.mid i{background:var(--gold)}
+.notes{margin:14px 0 0;padding:12px 14px 12px 14px;background:#fff;border-radius:10px;font-size:15px;line-height:1.5}
+.notes b{display:block;margin-bottom:4px;color:var(--dark)}
+.notes ul{margin:0;padding-left:20px}
+.notes li+li{margin-top:4px}
+.src{margin-top:12px;font-size:13px;line-height:1.5;color:var(--slate)}
+@media(max-width:520px){.kv{grid-template-columns:1fr}.kv dt{border-bottom:0;padding-bottom:0}}
 footer{text-align:center;font-size:14px;color:var(--slate);margin:24px 0 0}
 </style>
 </head>
@@ -59,6 +85,11 @@ footer{text-align:center;font-size:14px;color:var(--slate);margin:24px 0 0}
   <div class="eyebrow">Hệ sinh thái Wellbeing Việt Nam</div>
     <div class="hero-title">Người bạn đồng hành cho <em>cuộc sống trọn vẹn</em></div>
   <div class="card">
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab" id="tab-ca" role="tab" aria-selected="true" aria-controls="panel-ca">Tra cứu cá nhân</button>
+      <button type="button" class="tab" id="tab-ph" role="tab" aria-selected="false" aria-controls="panel-ph">Tra cứu theo phòng</button>
+    </div>
+    <div id="panel-ca" role="tabpanel" aria-labelledby="tab-ca">
     <h2>Tra cứu tài khoản của bạn</h2>
     <p class="sub">Nhập username để kiểm tra tình trạng đăng ký CTV IPA Living.</p>
     <label for="code">Username của bạn</label>
@@ -68,6 +99,19 @@ footer{text-align:center;font-size:14px;color:var(--slate);margin:24px 0 0}
     </div>
     <div class="hint">Không phân biệt chữ hoa, chữ thường.</div>
     <div id="result" role="status" aria-live="polite"></div>
+    </div>
+    <div id="panel-ph" role="tabpanel" aria-labelledby="tab-ph" hidden>
+      <h2>Tra cứu theo phòng</h2>
+      <p class="sub">Nhập username trưởng phòng để xem tình trạng đăng ký CTV IPA Living của toàn bộ phòng.</p>
+      <label for="code2">Username trưởng phòng</label>
+      <div class="row">
+        <input id="code2" type="text" placeholder="Ví dụ: linh.luukieu" autocomplete="off" autocapitalize="none" spellcheck="false">
+        <button id="btn2" type="button">Tra cứu</button>
+      </div>
+      <div class="hint">Dữ liệu Phòng đã bao gồm cả trưởng phòng</div>
+      <label class="opt"><input id="noip" type="checkbox"> Không tính nhân sự IP (Đối tác độc lập)</label>
+      <div id="result2" role="status" aria-live="polite"></div>
+    </div>
   </div>
   <footer>Cần hỗ trợ? Liên hệ phòng Quản lý kinh doanh.</footer>
 </main>
@@ -96,6 +140,48 @@ function check(){
 }
 document.getElementById("btn").addEventListener("click", check);
 input.addEventListener("keydown", function(e){ if(e.key === "Enter") check(); });
+
+var DEPT = {"anh.nguyentuan4":{"p":"Dịch vụ chứng khoán 5","k":"Khối Kinh doanh 1 Thanh Xuân","t":8,"r":0,"tn":8,"rn":0},"anh.nguyenviet":{"p":"Dịch vụ chứng khoán 3","k":"Khối Kinh doanh 7 Pasteur","t":8,"r":1,"tn":3,"rn":0},"anh.trantuan3":{"p":"Dịch vụ chứng khoán 36","k":"Khối Kinh doanh 1 Thanh Xuân","t":11,"r":5,"tn":11,"rn":5},"anh.truong":{"p":"Dịch vụ chứng khoán 27","k":"Khối Kinh doanh 3 Pasteur","t":15,"r":6,"tn":12,"rn":6},"anh.vungoc":{"p":"Dịch vụ chứng khoán 10","k":"Khối Kinh doanh 1 Văn Cao","t":18,"r":9,"tn":15,"rn":9},"bao.dinhthai":{"p":"Dịch vụ chứng khoán 18","k":"Khối Kinh doanh 3 Pasteur","t":10,"r":4,"tn":10,"rn":4},"bao.phamcong":{"p":"Dịch vụ chứng khoán 20","k":"Khối Kinh doanh 1 Văn Cao","t":23,"r":6,"tn":20,"rn":6},"cuong.duongvan2":{"p":"Dịch vụ chứng khoán 8","k":"Khối Kinh doanh 7 Pasteur","t":7,"r":1,"tn":7,"rn":1},"cuong.nguyenduc3":{"p":"Dịch vụ chứng khoán 22","k":"Khối Kinh doanh 1 Thanh Xuân","t":10,"r":6,"tn":10,"rn":6},"dan.vo":{"p":"Dịch vụ chứng khoán 20","k":"Khối Kinh doanh 7 Pasteur","t":7,"r":1,"tn":5,"rn":1},"duong.luc":{"p":"Digital Sales Service","k":"CSA Online","t":0,"r":0,"tn":0,"rn":0},"duy.do":{"p":"Dịch vụ chứng khoán 8","k":"Khối Kinh doanh 1 Nguyễn Thượng Hiền","t":18,"r":3,"tn":17,"rn":3},"giang.nguyentruong5":{"u":"giang.nguyentruong5","p":"Khối Kinh doanh 1 Nam Định","k":"Khối Kinh doanh 1 Nam Định","t":6,"r":1,"tn":5,"rn":1,"n":[]},"ha.nguyenngoc4":{"p":"Phòng 8 - Khối Tư vấn dịch vụ đầu tư 2","k":"Khối Tư vấn dịch vụ đầu tư 2","t":5,"r":4,"tn":5,"rn":4},"ha.nguyenthuy2":{"p":"Phòng 2 - Khối Tư vấn dịch vụ đầu tư 5","k":"Khối Tư vấn dịch vụ đầu tư 5","t":5,"r":4,"tn":5,"rn":4},"ha.vanthu":{"p":"Quản lý Dstation Vinh","k":"Network","t":0,"r":0,"tn":0,"rn":0},"hai.nguyenchi":{"p":"Dịch vụ chứng khoán 33","k":"Khối Kinh doanh 3 Pasteur","t":8,"r":0,"tn":4,"rn":0},"hien.nguyenthi":{"p":"Dịch vụ chứng khoán 22","k":"Khối Kinh doanh 1 Thủ Đức","t":12,"r":1,"tn":4,"rn":1},"hieu.dang":{"p":"Dịch vụ chứng khoán 36","k":"Khối Kinh doanh 1 Nguyễn Xí","t":12,"r":2,"tn":6,"rn":2},"hieu.nguyenminh2":{"p":"Dịch vụ chứng khoán 10","k":"Khối Kinh doanh 2 Pasteur","t":11,"r":3,"tn":9,"rn":3},"hieu.phamtrong":{"p":"Dịch vụ chứng khoán 6","k":"Khối Kinh doanh 1 Đống Đa","t":31,"r":16,"tn":21,"rn":14},"hung.doan":{"p":"Dịch vụ chứng khoán 12","k":"Khối Kinh doanh 1 Văn Cao","t":24,"r":9,"tn":21,"rn":8},"hung.vudinh":{"p":"Phòng 3 - Khối Tư vấn dịch vụ đầu tư 5","k":"Khối Tư vấn dịch vụ đầu tư 5","t":16,"r":4,"tn":15,"rn":4},"huong.nguyenthu2":{"p":"Phòng 1 - Khối Tư vấn dịch vụ đầu tư 2","k":"Khối Tư vấn dịch vụ đầu tư 2","t":11,"r":7,"tn":11,"rn":7},"khoi.vo":{"p":"Dịch vụ chứng khoán 16","k":"Khối Kinh doanh 1 Thủ Đức","t":21,"r":0,"tn":15,"rn":0},"linh.vu":{"p":"Dịch vụ chứng khoán 15","k":"Khối Kinh doanh 1 Nguyễn Thượng Hiền","t":12,"r":4,"tn":11,"rn":4},"luong.do":{"p":"Dịch vụ chứng khoán 2","k":"Khối Kinh doanh 1 Đống Đa","t":30,"r":12,"tn":13,"rn":11},"mai.dang":{"p":"Dịch vụ chứng khoán 2 CN","k":"Khối Kinh doanh 1 Vinh","t":24,"r":13,"tn":18,"rn":12},"mai.phamthi":{"p":"Dịch vụ chứng khoán 23","k":"Khối Kinh doanh 1 Thủ Đức","t":13,"r":0,"tn":8,"rn":0},"minh.damnguyet":{"p":"Phòng 2 - Khối Tư vấn dịch vụ đầu tư 2","k":"Khối Tư vấn dịch vụ đầu tư 2","t":6,"r":0,"tn":4,"rn":0},"nam.doanhoang":{"p":"Dịch vụ chứng khoán 39","k":"Khối Kinh doanh 1 Thanh Xuân","t":10,"r":3,"tn":10,"rn":3},"nga.buivan":{"u":"nga.buivan","p":"Quản lý chi nhánh","k":"RB_Network","t":11,"r":1,"tn":7,"rn":1,"n":[]},"nghia.duongchan":{"p":"Partnership & Alliance","k":"Partnership & Alliance","t":0,"r":0,"tn":0,"rn":0},"phap.nguyentan":{"p":"Dịch vụ chứng khoán 9","k":"Khối Kinh doanh 6 Pasteur","t":9,"r":0,"tn":8,"rn":0},"phuong.hoang":{"p":"Dịch vụ chứng khoán 12","k":"Khối Kinh doanh 6 Pasteur","t":9,"r":0,"tn":6,"rn":0},"que.damminh":{"p":"Dịch vụ chứng khoán 38","k":"Khối Kinh doanh 1 Thanh Xuân","t":8,"r":0,"tn":7,"rn":0},"quyen.luong":{"p":"Dịch vụ chứng khoán 25","k":"Khối Kinh doanh 1 Đống Đa","t":22,"r":9,"tn":18,"rn":8},"quynh.hoang":{"p":"Dịch vụ chứng khoán 7","k":"Khối Kinh doanh 1 Đống Đa","t":45,"r":8,"tn":24,"rn":8},"quynh.trannhat":{"p":"Dịch vụ chứng khoán 31","k":"Khối Kinh doanh 7 Pasteur","t":14,"r":2,"tn":7,"rn":2},"tam.phamthanh":{"p":"Dịch vụ chứng khoán 1 CN","k":"Khối Kinh doanh 1 Bình Dương","t":15,"r":0,"tn":5,"rn":0},"thang.nguyenbao":{"p":"Dịch vụ chứng khoán 32","k":"Khối Kinh doanh 1 Thanh Xuân","t":8,"r":2,"tn":5,"rn":2},"thao.tranngoc":{"p":"Dịch vụ chứng khoán 1 CN","k":"Khối Kinh doanh 1 Đà Nẵng","t":8,"r":5,"tn":8,"rn":5},"thinh.nguyenxuan":{"p":"Dịch vụ chứng khoán 1","k":"Khối Kinh doanh 1 Pasteur","t":11,"r":0,"tn":8,"rn":0},"thu.doan":{"p":"Dịch vụ chứng khoán 26","k":"Khối Kinh doanh 1 Nguyễn Thượng Hiền","t":16,"r":0,"tn":15,"rn":0},"thuy.dinh":{"p":"Dịch vụ chứng khoán 6","k":"Khối Kinh doanh 1 Pasteur","t":12,"r":0,"tn":9,"rn":0},"tien.dinhxuan2":{"p":"Phòng Dịch vụ đầu tư 3","k":"Khối Kinh doanh 1 Nguyễn Xí","t":4,"r":1,"tn":4,"rn":1},"tien.trancong2":{"p":"Dịch vụ chứng khoán 29","k":"Khối Kinh doanh 1 Thủ Đức","t":23,"r":2,"tn":17,"rn":2},"tinh.nguyentrong":{"p":"Dịch vụ chứng khoán 9","k":"Khối Kinh doanh 1 Đống Đa","t":42,"r":21,"tn":28,"rn":19},"tinh.phamthanh":{"p":"Dịch vụ chứng khoán 2 CN","k":"Khối Kinh doanh 1 Đà Nẵng","t":13,"r":7,"tn":6,"rn":5},"truyen.nguyen":{"p":"Dịch vụ chứng khoán 26","k":"Khối Kinh doanh 7 Pasteur","t":14,"r":4,"tn":10,"rn":4},"tu.luuhoang":{"u":"tu.luuhoang","p":"Quản lý chi nhánh Vinh","k":"Network","t":52,"r":20,"tn":26,"rn":14,"n":[]},"tuyen.caoxuan":{"p":"Phòng 1 - Khối Tư vấn dịch vụ đầu tư 5","k":"Khối Tư vấn dịch vụ đầu tư 5","t":6,"r":6,"tn":6,"rn":6},"van.phamhong":{"p":"Dịch vụ chứng khoán 28","k":"Khối Kinh doanh 1 Nguyễn Xí","t":12,"r":2,"tn":6,"rn":1},"van.trinhcam":{"p":"Dịch vụ chứng khoán 11","k":"Khối Kinh doanh 2 Pasteur","t":14,"r":0,"tn":11,"rn":0},"y.nguyen":{"p":"Dịch vụ chứng khoán 25","k":"Khối Kinh doanh 2 Pasteur","t":9,"r":1,"tn":7,"rn":1},"yen.dotruong":{"p":"Dịch vụ chứng khoán 5","k":"Khối Kinh doanh 6 Pasteur","t":19,"r":1,"tn":11,"rn":1}};
+
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+function pct(r,t){ return t ? (r/t*100).toFixed(1).replace(".",",") + "%" : "—"; }
+
+var tabCa = document.getElementById("tab-ca"), tabPh = document.getElementById("tab-ph");
+var panelCa = document.getElementById("panel-ca"), panelPh = document.getElementById("panel-ph");
+function selectTab(isPh){
+  tabCa.setAttribute("aria-selected", isPh ? "false" : "true");
+  tabPh.setAttribute("aria-selected", isPh ? "true" : "false");
+  panelCa.hidden = isPh; panelPh.hidden = !isPh;
+  (isPh ? input2 : input).focus();
+}
+var input2 = document.getElementById("code2");
+var box2 = document.getElementById("result2");
+var noip = document.getElementById("noip");
+tabCa.addEventListener("click", function(){ selectTab(false); });
+tabPh.addEventListener("click", function(){ selectTab(true); });
+
+function showDept(html){ box2.innerHTML = html; box2.className = "show"; }
+function checkDept(){
+  var v = input2.value.trim().toLowerCase().replace(/@vndirect\.com\.vn$/, "");
+  if(!v){ showDept("<h3>Vui lòng nhập username</h3><p>Bạn chưa nhập username trưởng phòng.</p>"); return; }
+  var d = Object.prototype.hasOwnProperty.call(DEPT, v) ? DEPT[v] : null;
+  if(!d){ showDept("<h3>Không tìm thấy</h3><p>Không có phòng nào do username <b>" + esc(v) + "</b> quản lý. Vui lòng kiểm tra lại username trưởng phòng.</p>"); return; }
+  var t = noip.checked ? d.tn : d.t, r = noip.checked ? d.rn : d.r;
+  var rate = t ? r / t * 100 : 0;
+  var cls = rate >= 70 ? "" : (rate >= 30 ? "mid" : "low");
+  var h = "<h3>" + esc(d.p || "Chưa xác định phòng") + "</h3><dl class=\"kv\">"
+    + "<dt>Username trưởng phòng</dt><dd>" + esc(d.u || v) + "</dd>"
+    + "<dt>Phòng</dt><dd>" + esc(d.p || "Không xác định") + "</dd>"
+    + "<dt>Khối</dt><dd>" + esc(d.k || "Không xác định") + "</dd>"
+    + "<dt>SL nhân viên đã đăng ký</dt><dd>" + r + "</dd>"
+    + "<dt>SL nhân viên chưa đăng ký</dt><dd>" + (t - r) + "</dd>"
+    + "<dt>Tổng nhân viên</dt><dd>" + t + "</dd>"
+    + "<dt>Tỷ lệ đăng ký / tổng nhân viên</dt><dd>" + pct(r,t) + "<div class=\"bar " + cls + "\"><i style=\"width:" + rate.toFixed(1) + "%\"></i></div></dd></dl>";
+  showDept(h);
+}
+document.getElementById("btn2").addEventListener("click", checkDept);
+input2.addEventListener("keydown", function(e){ if(e.key === "Enter") checkDept(); });
+noip.addEventListener("change", function(){ if(box2.classList.contains("show") && input2.value.trim()) checkDept(); });
 </script>
 </body>
 </html>
